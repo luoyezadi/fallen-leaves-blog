@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro'
+import PostList from '../components/PostList.astro'
+import { publishedPosts, type Post } from '../lib/posts'
+const groups = new Map<string, Post[]>()
+for (const post of await publishedPosts()) {
+  const year = post.data.date.slice(0, 4)
+  groups.set(year, [...(groups.get(year) ?? []), post])
+}
+---
+<Base title="文章归档" section="archive">
+  <h1 class="page-title">文章归档</h1>
+  {Array.from(groups).map(([year, posts]) => (
+    <section class="year-group" aria-label={year + ' 年'}>
+      <h2>{year}</h2>
+      <PostList posts={posts} heading="h3" />
+    </section>
+  ))}
+</Base>

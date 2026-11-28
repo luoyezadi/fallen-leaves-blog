@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro'
+import { groupTopics, publishedPosts, topicUrl } from '../../lib/posts'
+const posts = await publishedPosts()
+const topics = [['categories', '分类'], ['tags', '标签']] as const
+---
+<Base title="分类与标签" section="topics">
+  <h1 class="page-title">分类与标签</h1>
+  {topics.map(([kind, label]) => (
+    <section class="topic-section" aria-labelledby={kind}>
+      <h2 id={kind}>{label}</h2>
+      <ul class="topic-grid">
+        {groupTopics(posts, kind).map(([name, list]) => <li><a href={topicUrl(kind, name)}>{name} <span>{list.length}</span></a></li>)}
+      </ul>
+    </section>
+  ))}
+</Base>

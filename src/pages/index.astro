@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro'
+import PostList from '../components/PostList.astro'
+import { publishedPosts, url } from '../lib/posts'
+const posts = await publishedPosts()
+---
+<Base section="home">
+  <section class="hero" aria-labelledby="site-title">
+    <div>
+      <h1 id="site-title">落叶砸地</h1>
+      <p>技术笔记与生活记录</p>
+    </div>
+    <a class="hero-link" href={url('archive/')}>浏览全部文章</a>
+  </section>
+  <section aria-labelledby="recent-title">
+    <div class="section-head"><h2 id="recent-title">最近文章</h2><span>共 {posts.length} 篇</span></div>
+    {posts.length ? <PostList posts={posts.slice(0, 10)} heading="h3" /> : <p>这里还没有文章。</p>}
+  </section>
+</Base>

@@ -1,0 +1,32 @@
+---
+import { render } from 'astro:content'
+import type { GetStaticPaths } from 'astro'
+import Base from '../../layouts/Base.astro'
+import { publishedPosts, topicUrl, url } from '../../lib/posts'
+
+export const getStaticPaths = (async () =>
+  (await publishedPosts()).map(post => ({ params: { id: post.id }, props: { post } }))
+) satisfies GetStaticPaths
+const { post } = Astro.props
+const { data } = post
+const { Content } = await render(post)
+---
+<Base title={data.title} description={data.description}>
+  <article class="article">
+    <header class="article-header">
+      <a class="back" href={url('archive/')}>返回文章归档</a>
+      <h1>{data.title}</h1>
+      <div class="article-meta">
+        <time datetime={data.date}>{data.date.slice(0, 10)}</time>
+        {data.author && <span>{data.author}</span>}
+        {data.categories.map(name => <a href={topicUrl('categories', name)}>{name}</a>)}
+      </div>
+    </header>
+    <div class="prose"><Content /></div>
+    {data.tags.length > 0 && (
+      <ul class="article-tags" aria-label="文章标签">
+        {data.tags.map(name => <li><a href={topicUrl('tags', name)}>#{name}</a></li>)}
+      </ul>
+    )}
+  </article>
+</Base>

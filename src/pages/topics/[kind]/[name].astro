@@ -1,0 +1,22 @@
+---
+import Base from '../../../layouts/Base.astro'
+import PostList from '../../../components/PostList.astro'
+import { groupTopics, publishedPosts, topicId, url } from '../../../lib/posts'
+import type { GetStaticPaths } from 'astro'
+
+export const getStaticPaths = (async () => {
+  const posts = await publishedPosts()
+  return (['categories', 'tags'] as const).flatMap(kind =>
+    groupTopics(posts, kind).map(([name, list]) => ({
+      params: { kind, name: topicId(name) },
+      props: { name, list },
+    })),
+  )
+}) satisfies GetStaticPaths
+const { name, list } = Astro.props
+---
+<Base title={name} section="topics">
+  <div class="page-kicker"><a href={url('topics/')}>分类与标签</a></div>
+  <h1 class="page-title">{name}</h1>
+  <PostList posts={list} />
+</Base>

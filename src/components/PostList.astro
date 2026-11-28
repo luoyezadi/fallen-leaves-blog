@@ -1,0 +1,19 @@
+---
+import { postUrl, topicUrl, type Post } from '../lib/posts'
+interface Props { posts: Post[], heading?: 'h2' | 'h3' }
+const { posts, heading: Heading = 'h2' } = Astro.props
+---
+<ul class="post-list">
+  {posts.map(post => (
+    <li class="post-row">
+      <time datetime={post.data.date}>{post.data.date.slice(0, 10)}</time>
+      <div>
+        <Heading><a href={postUrl(post)}>{post.data.title}</a></Heading>
+        {post.data.description && <p>{post.data.description}</p>}
+        <div class="post-topics">
+          {post.data.categories.slice(0, 2).map(name => <a href={topicUrl('categories', name)}>{name}</a>)}
+        </div>
+      </div>
+    </li>
+  ))}
+</ul>
